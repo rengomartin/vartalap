@@ -53,14 +53,20 @@ func TestDiscoverFragment(t *testing.T) {
 		t.Fatal("discover-results fragment should exist")
 	}
 	page := models.DirectoryPage{
-		Users: []models.Summary{{ID: "u", Username: "neel", DisplayName: "Neel"}},
+		Users: []models.Summary{
+			{ID: "u", Username: "neel", DisplayName: "Neel"},
+			{ID: "v", Username: "asha", DisplayName: "Asha", AvatarUpdatedAt: 1700000000000},
+		},
 	}
 	output, err := renderer.Fragment("discover-results", page)
 	if err != nil {
 		t.Fatalf("fragment: %v", err)
 	}
 	html := string(output)
-	for _, marker := range []string{"data-start-chat=\"neel\"", "@neel", "Neel"} {
+	for _, marker := range []string{
+		"data-start-chat=\"neel\"", "@neel", "Neel",
+		"<span class=\"avatar avatar--sm\"><img class=\"avatar-image\" src=\"/avatar/v?v=1700000000000\"",
+	} {
 		if !strings.Contains(html, marker) {
 			t.Fatalf("fragment missing %q: %s", marker, html)
 		}
